@@ -62,7 +62,7 @@ jobs:
           echo "Using RUN_ID=$RUN_ID"
           mlflow models build-docker \
             -m "MLProject/mlruns/0/${RUN_ID}/artifacts/model" \
-            -n diabetes-mlflow 
+            -n diabetes-mlflow \
             --env-manager local
 
       - name: Log in to Docker Hub
