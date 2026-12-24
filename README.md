@@ -1,238 +1,152 @@
-# 🩺 Diabetes Prediction with MLflow & CI/CD
+# 🩺 Diabetes Risk Prediction — CI/CD Training, Serving & Observability
 
-## Project Overview
+## 📖 Project Overview
 
-This project demonstrates an end-to-end machine learning workflow for diabetes prediction using **MLflow**, **GitHub Actions**, and **Docker**.
+This repository implements an end-to-end **MLOps pipeline** for diabetes risk prediction using **MLflow**, **DagsHub**, **GitHub Actions**, **Docker**, **Prometheus**, and **Grafana**.
 
-The workflow automates model training, experiment tracking, artifact logging, Docker image creation, and container deployment, providing a reproducible and production-ready machine learning pipeline.
+It automates model retraining, remote experiment tracking, hyperparameter tuning, container image publishing, and real-time inference monitoring.
 
----
+## 🔗 End-to-End MLOps Architecture
 
-## Project Objectives
+This repository serves as **Part 2 (Model Training, CI/CD & Observability)** of a complete two-part MLOps ecosystem:
 
-The objectives of this project are:
+1. **Part 1 — Automated Data Pipeline:** [diabetes-mlops-data-pipeline](https://github.com/apriliaaamelani/diabetes-mlops-data-pipeline) — Exploratory Data Analysis (EDA), deduplication, IQR outlier clipping, encoding/scaling, and automated dataset artifact generation via GitHub Actions.
 
-- Build a machine learning model for diabetes prediction.
-- Track machine learning experiments using MLflow.
-- Automate training through MLflow Projects.
-- Implement Continuous Integration (CI) using GitHub Actions.
-- Build a Docker image automatically from the trained model.
-- Publish the Docker image to Docker Hub.
+2. **Part 2 — Model Training, CI/CD & Observability (This Repo):** Automated model retraining via MLflow Projects, hyperparameter tuning tracked on [DagsHub MLflow Tracking UI](https://dagshub.com/apriliaaamelani/diabetes-mlflow-tracking), Docker image publishing to [Docker Hub](https://hub.docker.com/r/apriliaaamelani/diabetes-mlflow), and real-time model serving observability with Prometheus & Grafana.
 
 ---
 
-## Dataset
+## 🔄 End-to-End Workflow
 
-The project uses a preprocessed diabetes dataset stored in:
-
-```
-diabetes_preprocessing.csv
-```
-
-The dataset contains numerical features used to predict whether a patient has diabetes.
-
----
-
-## Machine Learning Pipeline
-
-```
-Preprocessed Dataset
-          │
-          ▼
-     Train/Test Split
-          │
-          ▼
- Logistic Regression
-          │
-          ▼
- Model Evaluation
-(Accuracy & Confusion Matrix)
-          │
-          ▼
- MLflow Tracking
-          │
-          ▼
- MLflow Model
-          │
-          ▼
- GitHub Actions CI
-          │
-          ▼
- Docker Image Build
-          │
-          ▼
- Docker Hub
+```text
+Preprocessed Dataset (from Part 1)
+        │
+        ▼
+Hyperparameter Tuning & Training (Scikit-Learn)
+        │
+        ▼
+Remote MLflow Tracking via DagsHub (Metrics, Plots & Artifacts)
+        │
+        ▼
+GitHub Actions CI (MLflow Project Execution)
+        │
+        ▼
+Automated Docker Image Build & Push to Docker Hub
+        │
+        ▼
+Model Serving & Real-Time Observability (Prometheus + Grafana)
 ```
 
----
+## 🛠️ Tech Stack
 
-## Technologies Used
-
-### Machine Learning
-
+### Machine Learning & Remote Tracking
 - Python
-- Scikit-learn
-- Logistic Regression
+- Scikit-Learn
 - Pandas
 - NumPy
-
-### Experiment Tracking
-
 - MLflow
+- DagsHub
 
-### Visualization
-
-- Matplotlib
-- Seaborn
-
-### DevOps / MLOps
-
+### CI/CD & Containerization
 - GitHub Actions
 - Docker
+- Docker Compose
 - Docker Hub
 - Conda
 
----
+### Monitoring & Alerting
+- Prometheus
+- Prometheus Python Client
+- Grafana (10+ real-time metrics & 3 automated alerting rules)
 
-## Repository Structure
+## 📂 Repository Structure
 
-```
-.
+```text
+diabetes-mlops-training-observability/
 ├── .github/
 │   └── workflows/
-│       └── ci-mlflow.yml
-├── MLProject
-├── modelling.py
-├── conda.yaml
-├── diabetes_preprocessing.csv
-├── Dockerhub.txt
-└── README.md
+│       └── ci-mlflow.yml            # Automated retraining & Docker build pipeline
+├── MLProject/
+│   ├── MLProject                    # MLflow Project entry point definition
+│   ├── conda.yaml                   # Reproducible Conda environment
+│   ├── modelling.py                 # Automated CI training script
+│   └── diabetes_preprocessing.csv    # Processed clinical dataset
+├── monitoring/
+│   ├── docker-compose.yml           # Multi-container setup (Prometheus & Grafana)
+│   ├── prometheus.yml               # Prometheus scrape configuration
+│   ├── prometheus_exporter.py       # Custom inference metrics exporter
+│   └── inference.py                 # Model inference serving script
+├── assets/                          # Evaluation plots, MLflow UI & Grafana previews
+├── modelling_tuning.py              # Hyperparameter tuning & manual DagsHub logging
+├── requirements.txt                 # Python dependencies
+├── README.md                        # English documentation (Primary)
+└── README_ID.md                     # Indonesian documentation
 ```
 
----
+## 📊 Model Evaluation Results
 
-## ML Pipeline
+Given the class imbalance in the clinical dataset (~8.5% positive diabetes cases), model evaluation focuses on both overall accuracy and positive-class detection metrics logged in DagsHub MLflow.
 
-The training workflow performs the following steps:
+### Evaluation Metrics
 
-1. Load the preprocessed diabetes dataset.
-2. Split the dataset into training and testing sets.
-3. Train a Logistic Regression model.
-4. Evaluate the model using Accuracy Score.
-5. Generate a Confusion Matrix.
-6. Log experiment metadata with MLflow.
-7. Save the trained model as an MLflow Model.
+| Metric | Score | Description |
+|--------|------:|-------------|
+| **Accuracy** | 95.70% | Overall classification accuracy on the test set. |
+| **Precision** | 86.18% | Positive predictive value for diabetes cases. |
+| **Recall** | 61.94% | Sensitivity in identifying true positive diabetes cases. |
+| **F1-Score** | 72.08% | Harmonic mean of precision and recall. |
+| **Sensitivity** | 61.94% | Ability to correctly identify patients with diabetes. |
+| **Specificity** | 99.02% | Ability to correctly identify patients without diabetes. |
+| **ROC AUC** | 96.19% | Model's ability to distinguish between positive and negative classes across classification thresholds. |
 
----
+## 📈 Experiment Tracking & Observability Previews
 
-## Experiment Tracking
+- **Remote MLflow Tracking (DagsHub):** Tracks hyperparameters, evaluation metrics, ROC curves, confusion matrices, feature importance plots, and serialized model artifacts across training runs.
+- **Prometheus & Grafana Monitoring:** Monitors 10+ real-time serving and system metrics (request latency, prediction throughput, error rates, and resource usage) paired with 3 automated Grafana alerting rules.
 
-MLflow automatically records:
+### Grafana Real-Time Model Observability
 
-- Parameters
-- Metrics
-- Trained Model
-- Confusion Matrix
-- Artifacts
-- Execution Run
+![Grafana Dashboard](assets/grafana_dashboard.png)
 
-The project uses:
+### Automated Alerting & Experiment Tracking
 
-```
-mlflow.autolog()
-```
-
-to simplify experiment tracking.
+| Grafana Alert Rules | DagsHub MLflow Tracking UI |
+| :---: | :---: |
+| ![Grafana Alerting](assets/grafana_alert.png) | ![MLflow Dashboard](assets/ssdas.png) |
 
 ---
 
-## Continuous Integration
+## 🚀 How to Run Locally
 
-A GitHub Actions workflow automatically performs:
-
-- Repository checkout
-- Python environment setup
-- Dependency installation
-- MLflow Project execution
-- Artifact upload
-- Docker image creation
-- Docker Hub deployment
-
-The workflow runs automatically on every push to the **main** branch.
-
----
-
-## Docker Deployment
-
-After the training process completes successfully, the workflow automatically:
-
-- Builds a Docker image from the MLflow model.
-- Tags the Docker image.
-- Pushes the image to Docker Hub.
-
-This enables the trained model to be deployed consistently across environments.
-
----
-
-## Installation
-
-Clone the repository:
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/username/diabetes-mlflow-project.git
+git clone https://github.com/apriliaaamelani/diabetes-mlops-training-observability.git
+cd diabetes-mlops-training-observability
 ```
 
-Navigate to the project directory:
+### 2. Run the MLflow Project
 
 ```bash
-cd diabetes-mlflow-project
+pip install -r requirements.txt
+mlflow run MLProject
 ```
 
-Install dependencies:
+### 3. Start the Monitoring Stack (Prometheus & Grafana)
 
 ```bash
-pip install mlflow
+cd monitoring
+docker-compose up -d
 ```
 
-Run the MLflow Project:
+### 4. Pull the Pre-built Docker Image
 
 ```bash
-mlflow run .
+docker pull apriliaaamelani/diabetes-mlflow:latest
 ```
 
 ---
 
-## Skills Demonstrated
+## 👩‍💻 Author
 
-- Machine Learning
-- Logistic Regression
-- Model Evaluation
-- MLflow Tracking
-- MLflow Projects
-- Experiment Management
-- GitHub Actions
-- Continuous Integration (CI)
-- Docker
-- Docker Hub
-- MLOps Fundamentals
-
----
-
-## Future Improvements
-
-Potential improvements include:
-
-- Hyperparameter tuning.
-- Multiple machine learning models.
-- Model comparison experiments.
-- Continuous Deployment (CD).
-- REST API deployment.
-- Model monitoring.
-
----
-
-## Author
-
-**Aprilia Melani**
-
-Machine Learning Engineer | Data Analyst | AI Enthusiast
+**Aprilia Melani** — AI & Machine Learning Engineer

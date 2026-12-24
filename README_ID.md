@@ -1,243 +1,152 @@
-# 🩺 Prediksi Diabetes Menggunakan MLflow & CI/CD
+# 🩺 Prediksi Risiko Diabetes — CI/CD Training, Serving & Observability
 
-## 📖 Deskripsi Proyek
+## 📖 Gambaran Umum Proyek
 
-Proyek ini merupakan implementasi **Machine Learning** untuk melakukan prediksi diabetes dengan menerapkan praktik **MLOps** menggunakan **MLflow**, **GitHub Actions**, dan **Docker**.
+Repository ini mengimplementasikan pipeline **MLOps end-to-end** untuk prediksi risiko diabetes menggunakan **MLflow**, **DagsHub**, **GitHub Actions**, **Docker**, **Prometheus**, dan **Grafana**.
 
-Proyek ini tidak hanya berfokus pada proses pelatihan model, tetapi juga membangun pipeline machine learning yang dapat direproduksi secara otomatis, mulai dari proses training, pelacakan eksperimen, penyimpanan model, hingga pembuatan Docker image secara otomatis melalui Continuous Integration (CI).
+Proyek ini mengotomatisasi pelatihan ulang model, pelacakan eksperimen secara remote, optimasi hyperparameter, publikasi Docker image, serta pemantauan inferensi model secara real-time.
 
----
+## 🔗 Arsitektur MLOps End-to-End
 
-## 🎯 Tujuan Proyek
+Repository ini merupakan **Bagian 2 (Model Training, CI/CD & Observability)** dari ekosistem MLOps yang terdiri dari dua bagian:
 
-Proyek ini bertujuan untuk:
+1. **Bagian 1 — Pipeline Data Otomatis:** [diabetes-mlops-data-pipeline](https://github.com/apriliaaamelani/diabetes-mlops-data-pipeline) — Meliputi Exploratory Data Analysis (EDA), penghapusan data duplikat, penanganan outlier menggunakan IQR clipping, encoding, scaling, serta pembuatan artefak dataset secara otomatis melalui GitHub Actions.
 
-- Membangun model Machine Learning untuk prediksi diabetes.
-- Mencatat seluruh eksperimen menggunakan MLflow.
-- Mengotomatisasi proses training menggunakan MLflow Project.
-- Menerapkan Continuous Integration (CI) menggunakan GitHub Actions.
-- Membangun Docker image secara otomatis dari model yang telah dilatih.
-- Mempersiapkan model agar lebih mudah untuk proses deployment.
+2. **Bagian 2 — Model Training, CI/CD & Observability (Repository Ini):** Pelatihan ulang model secara otomatis menggunakan MLflow Projects, optimasi hyperparameter yang dilacak melalui [DagsHub MLflow Tracking UI](https://dagshub.com/apriliaaamelani/diabetes-mlflow-tracking), publikasi Docker image ke [Docker Hub](https://hub.docker.com/r/apriliaaamelani/diabetes-mlflow), serta pemantauan model serving secara real-time menggunakan Prometheus dan Grafana.
 
 ---
 
-## 📊 Dataset
+## 🔄 Alur Kerja End-to-End
 
-Dataset yang digunakan merupakan dataset diabetes yang telah melalui tahap preprocessing dan disimpan dalam file:
-
+```text
+Dataset Hasil Preprocessing (dari Bagian 1)
+        │
+        ▼
+Optimasi Hyperparameter & Pelatihan Model (Scikit-Learn)
+        │
+        ▼
+Remote MLflow Tracking melalui DagsHub (Metrik, Grafik & Artefak)
+        │
+        ▼
+GitHub Actions CI (Eksekusi MLflow Project)
+        │
+        ▼
+Build & Push Docker Image secara Otomatis ke Docker Hub
+        │
+        ▼
+Model Serving & Observability Real-Time (Prometheus + Grafana)
 ```
-diabetes_preprocessing.csv
-```
-
-Dataset ini berisi sejumlah fitur numerik yang digunakan untuk memprediksi apakah seseorang menderita diabetes atau tidak.
-
----
-
-## 🔄 Alur Pipeline Machine Learning
-
-```
-Dataset Diabetes
-        │
-        ▼
-Load Dataset
-        │
-        ▼
-Train-Test Split
-        │
-        ▼
-Pelatihan Model
-(Logistic Regression)
-        │
-        ▼
-Evaluasi Model
-(Accuracy & Confusion Matrix)
-        │
-        ▼
-MLflow Tracking
-        │
-        ▼
-Penyimpanan Model
-        │
-        ▼
-GitHub Actions CI
-        │
-        ▼
-Build Docker Image
-        │
-        ▼
-Docker Hub
-```
-
----
 
 ## 🛠️ Teknologi yang Digunakan
 
-### Machine Learning
-
+### Machine Learning & Remote Tracking
 - Python
-- Scikit-learn
-- Logistic Regression
+- Scikit-Learn
 - Pandas
 - NumPy
-
-### Experiment Tracking
-
 - MLflow
+- DagsHub
 
-### Visualisasi
-
-- Matplotlib
-- Seaborn
-
-### MLOps
-
+### CI/CD & Containerization
 - GitHub Actions
 - Docker
+- Docker Compose
 - Docker Hub
 - Conda
 
----
+### Monitoring & Alerting
+- Prometheus
+- Prometheus Python Client
+- Grafana (10+ metrik real-time dan 3 aturan alert otomatis)
 
 ## 📂 Struktur Repository
 
-```
-.
+```text
+diabetes-mlops-training-observability/
 ├── .github/
 │   └── workflows/
-│       └── ci-mlflow.yml
-├── MLProject
-├── modelling.py
-├── conda.yaml
-├── diabetes_preprocessing.csv
-├── Dockerhub.txt
-└── README.md
+│       └── ci-mlflow.yml            # Pipeline pelatihan ulang & build Docker otomatis
+├── MLProject/
+│   ├── MLProject                    # Definisi entry point MLflow Project
+│   ├── conda.yaml                   # Environment Conda yang reproducible
+│   ├── modelling.py                 # Script pelatihan otomatis melalui CI
+│   └── diabetes_preprocessing.csv   # Dataset klinis hasil preprocessing
+├── monitoring/
+│   ├── docker-compose.yml           # Konfigurasi multi-container Prometheus & Grafana
+│   ├── prometheus.yml               # Konfigurasi scraping Prometheus
+│   ├── prometheus_exporter.py       # Exporter metrik inferensi khusus
+│   └── inference.py                 # Script untuk model inference serving
+├── assets/                          # Grafik evaluasi, tampilan MLflow & Grafana
+├── modelling_tuning.py              # Optimasi hyperparameter & logging manual ke DagsHub
+├── requirements.txt                 # Dependensi Python
+├── README.md                        # Dokumentasi utama Bahasa Inggris
+└── README_ID.md                     # Dokumentasi Bahasa Indonesia
 ```
 
----
+## 📊 Hasil Evaluasi Model
 
-## ⚙️ Alur Training Model
+Mengingat adanya ketidakseimbangan kelas (*class imbalance*) pada dataset klinis, dengan sekitar 8,5% kasus positif diabetes, evaluasi model difokuskan pada akurasi keseluruhan serta metrik deteksi kelas positif yang tercatat dalam DagsHub MLflow.
 
-Pipeline machine learning pada proyek ini meliputi beberapa tahapan:
+### Metrik Evaluasi
 
-1. Memuat dataset hasil preprocessing.
-2. Membagi dataset menjadi data training dan testing.
-3. Melatih model **Logistic Regression**.
-4. Menghitung nilai **Accuracy**.
-5. Membuat **Confusion Matrix**.
-6. Menyimpan seluruh eksperimen menggunakan MLflow.
-7. Menyimpan model hasil training dalam format MLflow Model.
+| Metrik | Skor | Deskripsi |
+|--------|-----:|-----------|
+| **Accuracy** | 95.70% | Tingkat akurasi klasifikasi keseluruhan pada data pengujian. |
+| **Precision** | 86.18% | Proporsi kasus diabetes yang benar-benar positif dari seluruh prediksi positif. |
+| **Recall** | 61.94% | Kemampuan model dalam mendeteksi kasus diabetes yang sebenarnya positif. |
+| **F1-Score** | 72.08% | Rata-rata harmonik antara precision dan recall. |
+| **Sensitivity** | 61.94% | Kemampuan model dalam mengidentifikasi pasien yang benar-benar mengalami diabetes. |
+| **Specificity** | 99.02% | Kemampuan model dalam mengidentifikasi pasien yang tidak mengalami diabetes. |
+| **ROC AUC** | 96.19% | Kemampuan model dalam membedakan kelas positif dan negatif pada berbagai ambang batas klasifikasi. |
 
----
+## 📈 Pelacakan Eksperimen & Observability
 
-## 📈 Pelacakan Eksperimen Menggunakan MLflow
+- **Remote MLflow Tracking (DagsHub):** Melacak hyperparameter, metrik evaluasi, kurva ROC, confusion matrix, grafik feature importance, serta artefak model yang telah diserialisasi pada setiap proses pelatihan.
+- **Monitoring Prometheus & Grafana:** Memantau lebih dari 10 metrik serving dan sistem secara real-time, termasuk latensi permintaan, throughput prediksi, tingkat kesalahan, serta penggunaan sumber daya, yang dilengkapi dengan 3 aturan alert otomatis di Grafana.
 
-MLflow digunakan untuk mencatat seluruh proses eksperimen secara otomatis, meliputi:
+### Observability Model Real-Time dengan Grafana
 
-- Parameter model
-- Metrics
-- Model hasil training
-- Confusion Matrix
-- Artifact
-- Informasi setiap proses training (Run)
+![Grafana Dashboard](assets/grafana_dashboard.png)
 
-Pelacakan dilakukan menggunakan fitur:
+### Alert Otomatis & Pelacakan Eksperimen
 
-```python
-mlflow.autolog()
-```
-
-sehingga seluruh informasi eksperimen dapat terdokumentasi secara otomatis.
+| Aturan Alert Grafana | Tampilan DagsHub MLflow Tracking |
+| :---: | :---: |
+| ![Grafana Alerting](assets/grafana_alert.png) | ![MLflow Dashboard](assets/ssdas.png) |
 
 ---
 
-## 🔄 Continuous Integration (CI)
+## 🚀 Cara Menjalankan Proyek Secara Lokal
 
-Proyek ini menerapkan **GitHub Actions** untuk mengotomatisasi proses Machine Learning.
-
-Setiap perubahan yang dikirim ke branch **main** akan menjalankan pipeline secara otomatis yang meliputi:
-
-- Checkout repository
-- Setup Python
-- Install seluruh dependency
-- Menjalankan MLflow Project
-- Upload artifact MLflow
-- Build Docker Image
-- Push Docker Image ke Docker Hub
-
-Dengan demikian proses training dapat dilakukan secara konsisten tanpa perlu menjalankannya secara manual.
-
----
-
-## 🐳 Docker
-
-Model yang telah selesai dilatih kemudian dibangun menjadi Docker Image menggunakan MLflow.
-
-Proses ini memungkinkan model dijalankan pada berbagai environment dengan konfigurasi yang sama sehingga mempermudah proses deployment.
-
----
-
-## 🚀 Cara Menjalankan Proyek
-
-### Clone Repository
+### 1. Clone Repository
 
 ```bash
-git clone https://github.com/username/diabetes-mlflow-project.git
+git clone https://github.com/apriliaaamelani/diabetes-mlops-training-observability.git
+cd diabetes-mlops-training-observability
 ```
 
-Masuk ke folder project
+### 2. Jalankan MLflow Project
 
 ```bash
-cd diabetes-mlflow-project
+pip install -r requirements.txt
+mlflow run MLProject
 ```
 
-Install dependency
+### 3. Jalankan Monitoring Stack (Prometheus & Grafana)
 
 ```bash
-pip install mlflow
+cd monitoring
+docker-compose up -d
 ```
 
-Jalankan MLflow Project
+### 4. Unduh Docker Image yang Telah Dipublikasikan
 
 ```bash
-mlflow run .
+docker pull apriliaaamelani/diabetes-mlflow:latest
 ```
-
----
-
-## 💡 Kemampuan yang Ditunjukkan
-
-Melalui proyek ini saya mengimplementasikan beberapa kemampuan berikut:
-
-- Machine Learning
-- Logistic Regression
-- Data Preprocessing
-- Model Evaluation
-- MLflow Tracking
-- MLflow Project
-- Experiment Management
-- GitHub Actions
-- Continuous Integration (CI)
-- Docker
-- Docker Hub
-- Dasar MLOps
-
----
-
-## 📌 Pengembangan Selanjutnya
-
-Beberapa pengembangan yang dapat dilakukan pada proyek ini antara lain:
-
-- Menambahkan algoritma Machine Learning lainnya.
-- Melakukan perbandingan performa beberapa model.
-- Hyperparameter Tuning.
-- Membangun REST API untuk serving model.
-- Continuous Deployment (CD).
-- Monitoring performa model setelah deployment.
 
 ---
 
 ## 👩‍💻 Penulis
 
-**Aprilia Melani**
-
-Machine Learning Engineer | Data Analyst | AI Enthusiast
+**Aprilia Melani** — AI & Machine Learning Engineer
