@@ -112,7 +112,7 @@ Given the class imbalance in the clinical dataset (~8.5% positive diabetes cases
 
 | Grafana Alert Rules | DagsHub MLflow Tracking UI |
 | :---: | :---: |
-| ![Grafana Alerting](assets/grafana_alert.png) | ![MLflow Dashboard](assets/ssdas.png) |
+| ![Grafana Alerting](assets/grafana_alerting.png) | ![MLflow Dashboard](assets/ssdas.png) |
 
 ---
 

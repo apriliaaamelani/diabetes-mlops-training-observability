@@ -112,7 +112,7 @@ Mengingat adanya ketidakseimbangan kelas (*class imbalance*) pada dataset klinis
 
 | Aturan Alert Grafana | Tampilan DagsHub MLflow Tracking |
 | :---: | :---: |
-| ![Grafana Alerting](assets/grafana_alert.png) | ![MLflow Dashboard](assets/ssdas.png) |
+| ![Grafana Alerting](assets/grafana_alerting.png) | ![MLflow Dashboard](assets/ssdas.png) |
 
 ---
 
