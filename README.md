@@ -1,76 +1,72 @@
-# 🩺 Prediksi Diabetes Menggunakan MLflow & CI/CD
+# 🩺 Diabetes Prediction with MLflow & CI/CD
 
-## 📖 Deskripsi Proyek
+## Project Overview
 
-Proyek ini merupakan implementasi **Machine Learning** untuk melakukan prediksi diabetes dengan menerapkan praktik **MLOps** menggunakan **MLflow**, **GitHub Actions**, dan **Docker**.
+This project demonstrates an end-to-end machine learning workflow for diabetes prediction using **MLflow**, **GitHub Actions**, and **Docker**.
 
-Proyek ini tidak hanya berfokus pada proses pelatihan model, tetapi juga membangun pipeline machine learning yang dapat direproduksi secara otomatis, mulai dari proses training, pelacakan eksperimen, penyimpanan model, hingga pembuatan Docker image secara otomatis melalui Continuous Integration (CI).
-
----
-
-## 🎯 Tujuan Proyek
-
-Proyek ini bertujuan untuk:
-
-- Membangun model Machine Learning untuk prediksi diabetes.
-- Mencatat seluruh eksperimen menggunakan MLflow.
-- Mengotomatisasi proses training menggunakan MLflow Project.
-- Menerapkan Continuous Integration (CI) menggunakan GitHub Actions.
-- Membangun Docker image secara otomatis dari model yang telah dilatih.
-- Mempersiapkan model agar lebih mudah untuk proses deployment.
+The workflow automates model training, experiment tracking, artifact logging, Docker image creation, and container deployment, providing a reproducible and production-ready machine learning pipeline.
 
 ---
 
-## 📊 Dataset
+## Project Objectives
 
-Dataset yang digunakan merupakan dataset diabetes yang telah melalui tahap preprocessing dan disimpan dalam file:
+The objectives of this project are:
+
+- Build a machine learning model for diabetes prediction.
+- Track machine learning experiments using MLflow.
+- Automate training through MLflow Projects.
+- Implement Continuous Integration (CI) using GitHub Actions.
+- Build a Docker image automatically from the trained model.
+- Publish the Docker image to Docker Hub.
+
+---
+
+## Dataset
+
+The project uses a preprocessed diabetes dataset stored in:
 
 ```
 diabetes_preprocessing.csv
 ```
 
-Dataset ini berisi sejumlah fitur numerik yang digunakan untuk memprediksi apakah seseorang menderita diabetes atau tidak.
+The dataset contains numerical features used to predict whether a patient has diabetes.
 
 ---
 
-## 🔄 Alur Pipeline Machine Learning
+## Machine Learning Pipeline
 
 ```
-Dataset Diabetes
-        │
-        ▼
-Load Dataset
-        │
-        ▼
-Train-Test Split
-        │
-        ▼
-Pelatihan Model
-(Logistic Regression)
-        │
-        ▼
-Evaluasi Model
+Preprocessed Dataset
+          │
+          ▼
+     Train/Test Split
+          │
+          ▼
+ Logistic Regression
+          │
+          ▼
+ Model Evaluation
 (Accuracy & Confusion Matrix)
-        │
-        ▼
-MLflow Tracking
-        │
-        ▼
-Penyimpanan Model
-        │
-        ▼
-GitHub Actions CI
-        │
-        ▼
-Build Docker Image
-        │
-        ▼
-Docker Hub
+          │
+          ▼
+ MLflow Tracking
+          │
+          ▼
+ MLflow Model
+          │
+          ▼
+ GitHub Actions CI
+          │
+          ▼
+ Docker Image Build
+          │
+          ▼
+ Docker Hub
 ```
 
 ---
 
-## 🛠️ Teknologi yang Digunakan
+## Technologies Used
 
 ### Machine Learning
 
@@ -84,12 +80,12 @@ Docker Hub
 
 - MLflow
 
-### Visualisasi
+### Visualization
 
 - Matplotlib
 - Seaborn
 
-### MLOps
+### DevOps / MLOps
 
 - GitHub Actions
 - Docker
@@ -98,7 +94,7 @@ Docker Hub
 
 ---
 
-## 📂 Struktur Repository
+## Repository Structure
 
 ```
 .
@@ -115,88 +111,90 @@ Docker Hub
 
 ---
 
-## ⚙️ Alur Training Model
+## ML Pipeline
 
-Pipeline machine learning pada proyek ini meliputi beberapa tahapan:
+The training workflow performs the following steps:
 
-1. Memuat dataset hasil preprocessing.
-2. Membagi dataset menjadi data training dan testing.
-3. Melatih model **Logistic Regression**.
-4. Menghitung nilai **Accuracy**.
-5. Membuat **Confusion Matrix**.
-6. Menyimpan seluruh eksperimen menggunakan MLflow.
-7. Menyimpan model hasil training dalam format MLflow Model.
+1. Load the preprocessed diabetes dataset.
+2. Split the dataset into training and testing sets.
+3. Train a Logistic Regression model.
+4. Evaluate the model using Accuracy Score.
+5. Generate a Confusion Matrix.
+6. Log experiment metadata with MLflow.
+7. Save the trained model as an MLflow Model.
 
 ---
 
-## 📈 Pelacakan Eksperimen Menggunakan MLflow
+## Experiment Tracking
 
-MLflow digunakan untuk mencatat seluruh proses eksperimen secara otomatis, meliputi:
+MLflow automatically records:
 
-- Parameter model
+- Parameters
 - Metrics
-- Model hasil training
+- Trained Model
 - Confusion Matrix
-- Artifact
-- Informasi setiap proses training (Run)
+- Artifacts
+- Execution Run
 
-Pelacakan dilakukan menggunakan fitur:
+The project uses:
 
-```python
+```
 mlflow.autolog()
 ```
 
-sehingga seluruh informasi eksperimen dapat terdokumentasi secara otomatis.
+to simplify experiment tracking.
 
 ---
 
-## 🔄 Continuous Integration (CI)
+## Continuous Integration
 
-Proyek ini menerapkan **GitHub Actions** untuk mengotomatisasi proses Machine Learning.
+A GitHub Actions workflow automatically performs:
 
-Setiap perubahan yang dikirim ke branch **main** akan menjalankan pipeline secara otomatis yang meliputi:
+- Repository checkout
+- Python environment setup
+- Dependency installation
+- MLflow Project execution
+- Artifact upload
+- Docker image creation
+- Docker Hub deployment
 
-- Checkout repository
-- Setup Python
-- Install seluruh dependency
-- Menjalankan MLflow Project
-- Upload artifact MLflow
-- Build Docker Image
-- Push Docker Image ke Docker Hub
-
-Dengan demikian proses training dapat dilakukan secara konsisten tanpa perlu menjalankannya secara manual.
+The workflow runs automatically on every push to the **main** branch.
 
 ---
 
-## 🐳 Docker
+## Docker Deployment
 
-Model yang telah selesai dilatih kemudian dibangun menjadi Docker Image menggunakan MLflow.
+After the training process completes successfully, the workflow automatically:
 
-Proses ini memungkinkan model dijalankan pada berbagai environment dengan konfigurasi yang sama sehingga mempermudah proses deployment.
+- Builds a Docker image from the MLflow model.
+- Tags the Docker image.
+- Pushes the image to Docker Hub.
+
+This enables the trained model to be deployed consistently across environments.
 
 ---
 
-## 🚀 Cara Menjalankan Proyek
+## Installation
 
-### Clone Repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/username/diabetes-mlflow-project.git
 ```
 
-Masuk ke folder project
+Navigate to the project directory:
 
 ```bash
 cd diabetes-mlflow-project
 ```
 
-Install dependency
+Install dependencies:
 
 ```bash
 pip install mlflow
 ```
 
-Jalankan MLflow Project
+Run the MLflow Project:
 
 ```bash
 mlflow run .
@@ -204,39 +202,36 @@ mlflow run .
 
 ---
 
-## 💡 Kemampuan yang Ditunjukkan
-
-Melalui proyek ini saya mengimplementasikan beberapa kemampuan berikut:
+## Skills Demonstrated
 
 - Machine Learning
 - Logistic Regression
-- Data Preprocessing
 - Model Evaluation
 - MLflow Tracking
-- MLflow Project
+- MLflow Projects
 - Experiment Management
 - GitHub Actions
 - Continuous Integration (CI)
 - Docker
 - Docker Hub
-- Dasar MLOps
+- MLOps Fundamentals
 
 ---
 
-## 📌 Pengembangan Selanjutnya
+## Future Improvements
 
-Beberapa pengembangan yang dapat dilakukan pada proyek ini antara lain:
+Potential improvements include:
 
-- Menambahkan algoritma Machine Learning lainnya.
-- Melakukan perbandingan performa beberapa model.
-- Hyperparameter Tuning.
-- Membangun REST API untuk serving model.
+- Hyperparameter tuning.
+- Multiple machine learning models.
+- Model comparison experiments.
 - Continuous Deployment (CD).
-- Monitoring performa model setelah deployment.
+- REST API deployment.
+- Model monitoring.
 
 ---
 
-## 👩‍💻 Penulis
+## Author
 
 **Aprilia Melani**
 
